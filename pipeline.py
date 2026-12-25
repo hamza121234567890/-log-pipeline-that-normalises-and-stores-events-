@@ -8,7 +8,7 @@ def main():
     db = sqlite3.connect("events.db")
     db.execute("DROP TABLE IF EXISTS events")  # rerun without duplicates
     db.execute("CREATE TABLE events (time TEXT, source_ip TEXT, user TEXT, "
-               "action TEXT, status TEXT, source_file TEXT)")
+               "action TEXT, status TEXT, source_file TEXT, raw TEXT)")
     loaded = skipped = 0
     for path, parse in SOURCES.items():
         try:
@@ -21,7 +21,7 @@ def main():
                     if event is None:
                         skipped += 1
                         continue
-                    db.execute("INSERT INTO events VALUES (?,?,?,?,?,?)", (*event, path))
+                    db.execute("INSERT INTO events VALUES (?,?,?,?,?,?,?)", (*event, path, line.strip()))
                     loaded += 1
         except FileNotFoundError:
             print(f"Warning: {path} not found")
