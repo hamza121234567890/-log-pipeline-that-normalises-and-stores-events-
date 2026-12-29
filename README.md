@@ -110,3 +110,47 @@ to add the fake test lines. All data is fake.
 
 Total findings: 6
 ```
+
+## Triage
+
+Each finding has a status (new, investigating, closed), a note and an updated time. Every change is saved in the triage_history table. All data is generated sample data.
+
+```
+$ python3 triage.py list
+id=1  rule=failed_login_burst  severity=MEDIUM  source_ip=192.0.2.88  status=new  updated_at=None
+id=2  rule=failed_login_burst  severity=MEDIUM  source_ip=203.0.113.99  status=new  updated_at=None
+id=3  rule=success_after_failures  severity=HIGH  source_ip=192.0.2.88  status=new  updated_at=None
+id=4  rule=success_after_failures  severity=HIGH  source_ip=203.0.113.99  status=new  updated_at=None
+id=5  rule=web_404_burst  severity=LOW  source_ip=203.0.113.99  status=new  updated_at=None
+id=6  rule=firewall_deny_burst  severity=MEDIUM  source_ip=203.0.113.99  status=new  updated_at=None
+
+$ python3 triage.py update 4 --status investigating --note Checking login after repeated failures
+Finding 4 updated: new -> investigating
+
+$ python3 triage.py update 4 --status closed --note Confirmed as simulated attack in sample data
+Finding 4 updated: investigating -> closed
+
+$ python3 triage.py update 4 --status done
+Error: invalid status 'done'. Use one of: new, investigating, closed
+
+$ python3 triage.py show 4
+id: 4
+rule: success_after_failures
+severity: HIGH
+source_ip: 203.0.113.99
+evidence: Dec 22 10:00:00 hub sshd[2000]: Failed password for admin from 203.0.113.99 port 40000 ssh2
+Dec 22 10:00:05 hub sshd[2000]: Failed password for admin from 203.0.113.99 port 40000 ssh2
+Dec 22 10:00:10 hub sshd[2000]: Failed password for admin from 203.0.113.99 port 40000 ssh2
+Dec 22 10:00:15 hub sshd[2000]: Failed password for admin from 203.0.113.99 port 40000 ssh2
+Dec 22 10:00:20 hub sshd[2000]: Failed password for admin from 203.0.113.99 port 40000 ssh2
+Dec 22 10:00:25 hub sshd[2000]: Failed password for admin from 203.0.113.99 port 40000 ssh2
+Dec 22 10:00:40 hub sshd[2000]: Accepted password for admin from 203.0.113.99 port 40000 ssh2
+status: closed
+note: Confirmed as simulated attack in sample data
+updated_at: 2026-12-29 08:32:41
+
+History:
+  2026-12-29 08:32:41  new -> investigating  Checking login after repeated failures
+  2026-12-29 08:32:41  investigating -> closed  Confirmed as simulated attack in sample data
+
+```

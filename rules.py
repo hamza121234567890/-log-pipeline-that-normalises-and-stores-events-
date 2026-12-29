@@ -46,12 +46,16 @@ def main():
         ("firewall_deny_burst", "MEDIUM",
          burst(db, "status = 'block'", 10, 1)),
     ]
-    db.execute("DROP TABLE IF EXISTS findings")
-    db.execute("CREATE TABLE findings (rule TEXT, severity TEXT, "
-               "source_ip TEXT, evidence TEXT)")
+    cols = [c[1] for c in db.execute("PRAGMA table_info(findings)")]
+    if cols and "id" not in cols:
+        db.execute("DROP TABLE findings")  # old Task 3 table, rebuilt once
+    db.execute("CREATE TABLE IF NOT EXISTS findings ("
+               "id INTEGER PRIMARY KEY, rule TEXT, severity TEXT, "
+               "source_ip TEXT, evidence TEXT, "
+               "UNIQUE (rule, source_ip, evidence))")
     for name, severity, results in rules:
         for ip, lines in list(results):
-            db.execute("INSERT INTO findings VALUES (?,?,?,?)",
+            db.execute("INSERT OR IGNORE INTO findings (rule, severity, source_ip, evidence) VALUES (?,?,?,?)",
                        (name, severity, ip, "\n".join(lines)))
             print(f"\n[{severity}] {name} from {ip} ({len(lines)} lines)")
             for line in lines:
