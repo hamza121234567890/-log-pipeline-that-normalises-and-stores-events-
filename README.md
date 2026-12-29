@@ -124,10 +124,10 @@ id=4  rule=success_after_failures  severity=HIGH  source_ip=203.0.113.99  status
 id=5  rule=web_404_burst  severity=LOW  source_ip=203.0.113.99  status=new  updated_at=None
 id=6  rule=firewall_deny_burst  severity=MEDIUM  source_ip=203.0.113.99  status=new  updated_at=None
 
-$ python3 triage.py update 4 --status investigating --note Checking login after repeated failures
+$ python3 triage.py update 4 --status investigating --note "Checking login after repeated failures"
 Finding 4 updated: new -> investigating
 
-$ python3 triage.py update 4 --status closed --note Confirmed as simulated attack in sample data
+$ python3 triage.py update 4 --status closed --note "Confirmed as simulated attack in sample data"
 Finding 4 updated: investigating -> closed
 
 $ python3 triage.py update 4 --status done
